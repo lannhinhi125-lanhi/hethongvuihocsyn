@@ -731,8 +731,8 @@ export const Module7_WorkReconciliation: React.FC = () => {
 
         {/* Nội dung Tab 1: Tổng hợp công theo nhân sự */}
         {activeTab === 'summary' && (
-          <div className="workspace-table-scroll p-4 overflow-x-auto">
-            <table className="w-full text-left text-xs border-collapse">
+          <div className="workspace-table-scroll overflow-x-auto">
+            <table className="w-full text-left text-xs">
               <thead>
                 <tr className="bg-slate-50 text-slate-600 uppercase font-semibold border-b border-slate-200">
                   <th className="py-3 px-3 text-center">
@@ -863,21 +863,22 @@ export const Module7_WorkReconciliation: React.FC = () => {
 
         {/* Nội dung Tab 2: Chi tiết từng buổi học & Chốt công */}
         {activeTab === 'sessions' && (
-          <div className="workspace-table-scroll p-4 overflow-x-auto">
+          <div>
             {!detailTeacher ? (
-              <div className="py-12 text-center text-sm text-slate-500">
+              <div className="p-4 py-12 text-center text-sm text-slate-500">
                 <p>Vui lòng chọn gia sư từ bảng chốt công để xem chi tiết.</p>
                 <button type="button" onClick={() => { setDetailTeacherId(null); setActiveTab('summary'); }} className="mt-3 font-semibold text-[#E05200] hover:underline">Về bảng tổng hợp công</button>
               </div>
             ) : <>
-            <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+            <div className="p-4 pb-2 flex flex-wrap items-center justify-between gap-3">
               <div>
                 <h3 className="text-sm font-bold text-slate-800">{detailTeacher.teacherName} ({detailTeacher.teacherId})</h3>
                 <p className="mt-1 text-xs text-slate-500">Kỳ chốt công: {selectedMonth} · {detailSessions.length} buổi học</p>
               </div>
               <button type="button" onClick={() => { resetFilters(); setDetailTeacherId(null); setActiveTab('summary'); }} className="rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-50">Chọn gia sư khác</button>
             </div>
-            <table className="w-full text-left text-xs border-collapse">
+            <div className="workspace-table-scroll overflow-x-auto">
+            <table className="w-full text-left text-xs">
               <thead>
                 <tr className="bg-slate-50 text-slate-600 uppercase font-semibold border-b border-slate-200">
                   <th className="py-3 px-3">{columnTextFilter('Mã buổi học', sessionIdFilter, setSessionIdFilter)}</th>
@@ -979,6 +980,7 @@ export const Module7_WorkReconciliation: React.FC = () => {
                 {!detailSessions.length && <tr><td colSpan={8} className="p-8 text-center text-slate-500">Không có buổi học phù hợp với bộ lọc trong kỳ này.</td></tr>}
               </PaginatedTableBody>
             </table>
+            </div>
             </>}
           </div>
         )}
