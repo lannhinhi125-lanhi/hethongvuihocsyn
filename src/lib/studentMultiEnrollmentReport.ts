@@ -3,7 +3,7 @@ import {studentProfileRows,studentRegistrations} from './studentRegistrations';
 import {matchesReportFilter,reportFilterValues,reportToday,type ReportDataset} from './customReports';
 
 export function studentMultiEnrollmentReport(students:StudentRecord[],classes:ClassItem[],subjects:{code:string;name:string}[],grades:{id:string;label:string}[]=[],today=reportToday()):ReportDataset {
- const eligible=classes.filter(cls=>cls.status==='Đang học' && (!cls.endDate || cls.endDate>=today) && (!cls.startDate || cls.startDate<=today));
+ const eligible=classes.filter(cls=>(cls.status==='Đang học' || cls.status==='Chờ khai giảng') && (!cls.endDate || cls.endDate>=today) && (cls.status==='Chờ khai giảng' || !cls.startDate || cls.startDate<=today));
  const subjectName=(code:string)=>subjects.find(item=>item.code===code)?.name || code;
  const records=studentProfileRows(students).flatMap(student=>{
   const registrations=studentRegistrations(student).filter(reg=>reg.status==='Đang học');
@@ -18,7 +18,7 @@ export function studentMultiEnrollmentReport(students:StudentRecord[],classes:Cl
  });
  const dataset:ReportDataset={
   id:'student_multi_enrollment',label:'Học sinh học nhiều môn / nhiều lớp',dateKind:'snapshot',
-  note:'Hiện trạng đăng ký đang học, mỗi mã học sinh chỉ một dòng. Chỉ tính lớp đang học và còn hạn; lớp tạm nghỉ vẫn giữ đăng ký nên được tính. Không tính lớp đã dừng/kết thúc hoặc môn chờ xếp lớp. Các bộ lọc chọn học sinh; số môn/lớp vẫn là tổng của học sinh đó. Tỷ lệ tính trên học sinh đang học trong bộ lọc, không suy ngược lịch sử theo khoảng ngày.',
+  note:'Hiện trạng đăng ký đang học, mỗi mã học sinh chỉ một dòng. Tính cả lớp đang học (còn hạn) và lớp chờ khai giảng đã xếp học sinh; lớp tạm nghỉ vẫn giữ đăng ký nên được tính. Không tính lớp đã dừng/kết thúc hoặc môn chờ xếp lớp. Các bộ lọc chọn học sinh; số môn/lớp vẫn là tổng của học sinh đó. Tỷ lệ tính trên học sinh đang học trong bộ lọc, không suy ngược lịch sử theo khoảng ngày.',
   records,metrics:[{id:'count',label:'Học sinh đang học',mode:'count'},{id:'multiSubject',label:'Học sinh học từ 2 môn',mode:'sum',field:'multiSubject'},
    {id:'multiClass',label:'Học sinh học từ 2 lớp',mode:'sum',field:'multiClass'},{id:'rate',label:'Tỷ lệ học nhiều môn (%)',mode:'ratio',field:'multiSubject',denominator:'total',format:'percent'}],
   defaultMetricIds:['count','multiSubject','multiClass','rate'],

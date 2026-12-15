@@ -63,7 +63,7 @@ export const ClassDetailsModal: React.FC<Props> = ({ item, students, categoryNam
         <dl className="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-x-5 gap-y-3 text-xs">
           {[
             ['Loại lớp', categoryName], ['Khối lớp', gradeName], ['Môn học', subjectName], ['Trình độ', levelName],
-            ['Mô hình', item.model], ['Trạng thái', item.paused ? 'Tạm dừng' : item.status || 'Đang học'], ['Giáo viên', item.teacherName || 'Chưa phân công'], ['Sĩ số', members.length + '/' + item.maxStudents],
+            ['Mô hình', item.model], ['Trạng thái', item.paused ? 'Tạm dừng' : item.status || 'Đang học'], ['Giáo viên', item.teacherName ? (item.teacherId ? `${item.teacherName} (${item.teacherId})` : item.teacherName) : (item.teacherId || 'Chưa phân công')], ['Sĩ số', members.length + '/' + item.maxStudents],
             ['Loại sự cố / nghỉ học', reasonName], ['Ghi chú tạm dừng', item.pauseNote || '—'],
             ['Ngày bắt đầu',item.startDate?.split('-').reverse().join('/')||'Chưa có'],['Thời hạn',item.durationMonths?item.durationMonths+' tháng':'Chưa có'],['Ngày kết thúc',item.endDate?.split('-').reverse().join('/')||'Chưa có']
           ].map(([label, value]) => <div key={label}><dt className="text-slate-500">{label}</dt><dd className="mt-0.5 font-semibold text-slate-800">{value}</dd></div>)}
