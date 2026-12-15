@@ -34,7 +34,7 @@ import {
 export const Module1_UsersRoles: React.FC = () => {
   const {confirmSave,isSavingChanges}=useSaveConfirmation('accounts');
   const { can, requirePermission } = usePermissions();
-  const { users, currentUser, roleGroups, setRoleGroups, addUser, updateUser, toggleLockUser, showToast, subjects } = useApp();
+  const { users, teachers, currentUser, roleGroups, setRoleGroups, addUser, updateUser, toggleLockUser, showToast, subjects } = useApp();
 
   const [deletingUser, setDeletingUser] = useState<UserAccount | null>(null);
   const [deleteBusy, setDeleteBusy] = useState(false);
@@ -86,11 +86,16 @@ export const Module1_UsersRoles: React.FC = () => {
 
   // Filter users
   const filteredUsers = portalUsers.filter(u => {
+    const keyword = searchKeyword.trim().toLowerCase();
+    const linkedTeacher = teachers.find(t => (t.user_id && t.user_id === u.id) || (t.email && u.email && t.email.toLowerCase() === u.email.toLowerCase()));
     const matchSearch =
-      u.name.toLowerCase().includes(searchKeyword.toLowerCase()) ||
-      u.username.toLowerCase().includes(searchKeyword.toLowerCase()) ||
-      u.email.toLowerCase().includes(searchKeyword.toLowerCase()) ||
-      u.phone.includes(searchKeyword);
+      !keyword ||
+      u.id.toLowerCase().includes(keyword) ||
+      (linkedTeacher && linkedTeacher.id.toLowerCase().includes(keyword)) ||
+      u.name.toLowerCase().includes(keyword) ||
+      u.username.toLowerCase().includes(keyword) ||
+      u.email.toLowerCase().includes(keyword) ||
+      u.phone.includes(searchKeyword.trim());
     const matchRole = !filterRole || assignedRole(u, roleGroups)?.name === filterRole;
     const matchStatus = !filterStatus || u.status === filterStatus;
     return matchSearch && matchRole && matchStatus;
@@ -319,7 +324,7 @@ export const Module1_UsersRoles: React.FC = () => {
                   type="text"
                   value={searchKeyword}
                   onChange={e => setSearchKeyword(e.target.value)}
-                  placeholder="Tìm tên, tên đăng nhập, email..."
+                  placeholder="Tìm tên, mã GV, tên đăng nhập, email..."
                   className="w-full px-3 py-2 text-xs rounded-lg border border-slate-200 focus:outline-none focus:border-[#FF5C00]"
                 />
               </div>
