@@ -352,10 +352,35 @@ export const Module4_StudentsClasses: React.FC = () => {
     return saved&&editingStudentId?studentSlotAssignment(editingStudentId,stdSubject,key,classes):undefined;
   };
 
+  const otherSubjectOccupiedSlots = useMemo(() => {
+    const map: Record<string, string> = {};
+    const days = ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'];
+    const otherRegs = stdDrafts.filter(item => item.subject && item.subject !== stdSubject && item.status !== 'Đã thôi học');
+    const otherClasses = editingStudentId
+      ? classes.filter(item => item.subject !== stdSubject && !['Dừng lớp', 'Đã kết thúc'].includes(item.status || '') && item.studentIds.includes(editingStudentId))
+      : [];
+    for (const slot of activeTimeSlots) {
+      for (const day of days) {
+        const key = `${day} (${slot.timeRange})`;
+        const matchedReg = otherRegs.find(reg => reg.scheduleSlots.some(s => schedulesOverlap(key, s)));
+        if (matchedReg) {
+          map[key] = subjectName(matchedReg.subject);
+          continue;
+        }
+        const matchedCls = otherClasses.find(cls => cls.schedule && schedulesOverlap(key, cls.schedule));
+        if (matchedCls) {
+          map[key] = subjectName(matchedCls.subject);
+        }
+      }
+    }
+    return map;
+  }, [stdDrafts, stdSubject, editingStudentId, classes, activeTimeSlots, subjects]);
+
   const handleToggleSingleSlot = (day: string, range: string) => {
     const key = day + ' (' + range + ')';
     const occupied=savedStudentSlotClass(key);
     if(stdSlots.includes(key)&&occupied){showToast(`Ca ${key} đang gắn với lớp ${occupied.code}. Dừng lớp trước khi bỏ ca này.`,'warning');return;}
+    if(!stdSlots.includes(key) && otherSubjectOccupiedSlots[key]){showToast(`Khung giờ ${key} đã có lịch ở ${otherSubjectOccupiedSlots[key]}.`,'warning');return;}
     setStdSlots(prev => prev.includes(key) ? prev.filter(slot => slot !== key) : [...prev, key]);
   };
   const handleRemoveSlotChip = (key: string) => {
@@ -1800,7 +1825,7 @@ export const Module4_StudentsClasses: React.FC = () => {
               </fieldset>
               <div className="flex flex-wrap gap-2">{Array.from(new Set([...stdDrafts.map(item => item.subject), stdSubject])).filter(subject=>Boolean(subject) && (!isAddingSubject || formSubjectOptions.some(item=>item.code===subject))).map(subject => <button type="button" key={subject} disabled={isReenrolling} onClick={() => selectStudentSubject(subject)} className="rounded-lg border border-orange-200 px-3 py-1 text-orange-700">{subjectName(subject)}</button>)}</div>
               {studentStudyFieldsLocked && <p className="text-xs text-amber-700">Vẫn được sửa thông tin cá nhân và thêm/sửa ca rảnh chưa gắn lớp. Chỉ cần dừng lớp trước khi bỏ ca đang có lớp; đổi trình độ hoặc mô hình cần đăng ký môn về Chờ xếp lớp.</p>}
-              <StudentSchedulePicker lockedSlots={studentLockedSlots} slots={activeTimeSlots} selected={stdSlots} onToggle={handleToggleSingleSlot} onRemove={handleRemoveSlotChip} onClear={handleClearAllSlots} />
+              <StudentSchedulePicker lockedSlots={studentLockedSlots} occupiedSlots={otherSubjectOccupiedSlots} slots={activeTimeSlots} selected={stdSlots} onToggle={handleToggleSingleSlot} onRemove={handleRemoveSlotChip} onClear={handleClearAllSlots} />
               {editingStudentId && studentClassInfo(editingSubjectProfile)}
               {!studentStudyFieldsLocked && <ClassSuggestions model={stdModel} schedule={stdSlots} isChanging={Boolean(assignedClass(editingSubjectProfile))} items={findMatchingClassesForStudent(stdSubject, stdGrade, stdLevel, stdModel).filter(item => item.id !== assignedClass(editingSubjectProfile)?.id && (!editingStudentId || !item.studentIds.includes(editingStudentId)))} onAssign={handleSaveAndAssignToClass} />}
               <p className="text-xs text-slate-500">Mỗi môn có lịch và trạng thái riêng. Chọn lần lượt các môn để nhập đăng ký, sau đó lưu chung trên một mã học sinh.</p>

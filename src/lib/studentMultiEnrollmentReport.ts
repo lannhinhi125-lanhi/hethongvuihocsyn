@@ -3,11 +3,11 @@ import {studentProfileRows,studentRegistrations} from './studentRegistrations';
 import {matchesReportFilter,reportFilterValues,reportToday,type ReportDataset} from './customReports';
 
 export function studentMultiEnrollmentReport(students:StudentRecord[],classes:ClassItem[],subjects:{code:string;name:string}[],grades:{id:string;label:string}[]=[],today=reportToday()):ReportDataset {
- const eligible=classes.filter(cls=>(cls.status==='Đang học' || cls.status==='Chờ khai giảng') && (!cls.endDate || cls.endDate>=today) && (cls.status==='Chờ khai giảng' || !cls.startDate || cls.startDate<=today));
+ const eligible=classes.filter(cls=>(cls.status==='Đang học' || cls.status==='Chờ khai giảng') && (!cls.endDate || cls.endDate>=today));
  const subjectName=(code:string)=>subjects.find(item=>item.code===code)?.name || code;
  const records=studentProfileRows(students).flatMap(student=>{
-  const registrations=studentRegistrations(student).filter(reg=>reg.status==='Đang học');
-  const enrolled=eligible.filter(cls=>cls.studentIds.includes(student.id) && registrations.some(reg=>reg.subject===cls.subject && (!reg.currentClassCode || reg.currentClassCode===cls.code)));
+  const registrations=studentRegistrations(student).filter(reg=>reg.status!=='Đã thôi học' && reg.status!=='Bảo lưu');
+  const enrolled=eligible.filter(cls=>cls.studentIds.includes(student.id) && registrations.some(reg=>reg.subject===cls.subject));
   const subjectCodes=[...new Set(enrolled.map(cls=>cls.subject))];
   const classIds=[...new Set(enrolled.map(cls=>cls.id))];
   if (!classIds.length) return [];
