@@ -81,11 +81,11 @@ function OrderControls({page}: {page: Page}) {
     </select>
   </label>;
 }
-function PageControls({ page }: { page: Page }) {
-  if (page.total <= PAGE_SIZE) return <div className="flex justify-end px-3 py-1 print:hidden"><OrderControls page={page} /></div>;
+function PageControls({ page, showOrderControls = true }: { page: Page; showOrderControls?: boolean }) {
+  if (page.total <= PAGE_SIZE) return showOrderControls ? <div className="flex justify-end px-3 py-1 print:hidden"><OrderControls page={page} /></div> : null;
   const button = 'rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 hover:border-orange-200 hover:bg-orange-50 hover:text-orange-700 disabled:opacity-40 disabled:cursor-not-allowed';
   return <nav aria-label="Phân trang danh sách" className="flex w-full flex-wrap items-center justify-between gap-3 px-3 py-2 text-xs text-slate-500 print:hidden">
-    <div className="flex flex-wrap items-center gap-3"><span>{page.start + 1}–{page.end} / {page.total} bản ghi</span><OrderControls page={page} /></div>
+    <div className="flex flex-wrap items-center gap-3"><span>{page.start + 1}–{page.end} / {page.total} bản ghi</span>{showOrderControls && <OrderControls page={page} />}</div>
     <div className="flex flex-wrap items-center gap-2">
       <button type="button" className={button} disabled={page.page === 0} onClick={() => page.onChange(0)} aria-label="Trang đầu">Đầu</button>
       <button type="button" className={button} disabled={page.page === 0} onClick={() => page.onChange(page.page - 1)}>Trước</button>
@@ -132,9 +132,9 @@ export function PaginatedTableBody({ children, sortOrder, onSortOrderChange, ...
   return <tbody {...props} ref={anchor}>{page.rows}<TablePageFooter page={page} anchor={anchor} columns={columnCount(children)} hidden={props.hidden} /></tbody>;
 }
 
-export function PaginatedList({ children, className }: { children: React.ReactNode; className?: string }) {
+export function PaginatedList({ children, className, showOrderControls = true }: { children: React.ReactNode; className?: string; showOrderControls?: boolean }) {
   const page = useChildPage(children);
-  return <div><div className={className}>{page.rows}</div><PageControls page={page} /></div>;
+  return <div><div className={className}>{page.rows}</div><PageControls page={page} showOrderControls={showOrderControls} /></div>;
 }
 
 export function PaginatedTableGroups({ children }: { children: React.ReactNode }) {

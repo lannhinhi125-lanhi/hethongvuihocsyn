@@ -499,7 +499,7 @@ export const Module1_UsersRoles: React.FC = () => {
           </div>
 
           {/* Role Cards Grid */}
-          <PaginatedList className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          <PaginatedList className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4" showOrderControls={false}>
             {portalRoles.map(role => {
               let tagColor = 'bg-slate-100 text-slate-700';
               if (role.category === 'HỆ THỐNG') tagColor = 'bg-purple-100 text-purple-700';
