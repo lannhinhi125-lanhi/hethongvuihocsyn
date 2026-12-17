@@ -342,11 +342,24 @@ export const Module4_TeacherSchedule: React.FC = () => {
       const completedFeedback = Math.max(detail.lesson?.feedbackProgress?.completed ?? 0, feedbackCount);
       return completedFeedback < total ? [{ cls, session: entry.session, sessionDate }] : [];
     }));
-  const shiftScheduleWeek = (offset: number) => {
-    if (offset > 0 && isTeacherAccount && incompleteCompletedSessions().length > 0) {
+  const hasIncompleteCompletedSessionsBeforeWeek = (targetFrom: string) => {
+    const unresolvedHistoricalLesson = datedLessons.some(lesson => {
+      if (lesson.date >= targetFrom || (lesson.coverTeacherId || lesson.primaryTeacherId) !== currentTeacher?.id ||
+        ['NGHI_HOC', 'HUY'].includes(lesson.status || '') ||
+        !(lesson.checkoutAt || ['DA_HOC', 'HOAN_THANH', 'DA_HOC_CU', 'DAY_THAY_CU'].includes(lesson.status || ''))) return false;
+      const progress = lesson.feedbackProgress;
+      return Boolean(progress && progress.total > 0 && progress.completed < progress.total);
+    });
+    return unresolvedHistoricalLesson || (targetFrom > fromDate && incompleteCompletedSessions().length > 0);
+  };
+  const canNavigateScheduleToWeek = (targetFrom: string) => {
+    if (isTeacherAccount && targetFrom > fromDate && hasIncompleteCompletedSessionsBeforeWeek(targetFrom)) {
       showToast('Vui lòng hoàn thành nhận xét cho các ca đã học trước khi chuyển sang tuần tiếp theo.', 'warning');
-      return;
+      return false;
     }
+    return true;
+  };
+  const shiftScheduleWeek = (offset: number) => {
     const start = new Date(`${fromDate}T00:00:00`);
     start.setDate(start.getDate() + offset * 7);
     const end = new Date(start);
@@ -354,6 +367,7 @@ export const Module4_TeacherSchedule: React.FC = () => {
     const toInputDate = (date: Date) => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
     const nextFrom = toInputDate(start);
     const nextTo = toInputDate(end);
+    if (!canNavigateScheduleToWeek(nextFrom)) return;
     setFromDate(nextFrom);
     setToDate(nextTo);
   };
@@ -407,6 +421,7 @@ export const Module4_TeacherSchedule: React.FC = () => {
             onChange={event => {
               if (!event.target.value) return;
               const week = teachingWeekForDate(new Date(`${event.target.value}T12:00:00`));
+              if (!canNavigateScheduleToWeek(week.from)) return;
               setFromDate(week.from);
               setToDate(week.to);
             }}
@@ -421,6 +436,7 @@ export const Module4_TeacherSchedule: React.FC = () => {
             onChange={event => {
               if (!event.target.value) return;
               const week = teachingWeekForDate(new Date(`${event.target.value}T12:00:00`));
+              if (!canNavigateScheduleToWeek(week.from)) return;
               setFromDate(week.from);
               setToDate(week.to);
             }}
