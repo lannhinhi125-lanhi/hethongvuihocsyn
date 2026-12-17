@@ -200,6 +200,7 @@ export interface ClassRoomSession {
   checkinAt?: string;
   checkinUserId?: string;
   checkoutAt?: string;
+  recordingUrl?: string;
   checkoutUserId?: string;
   teacherAttendance?: 'ATTENDED' | 'LATE';
   checkinBy?: string;

@@ -67,6 +67,9 @@ export const teachingSessionDetails = (cls: ClassItem, session: number, date: st
   const roomUrl = lessonId ? lesson?.roomUrl || '' : lesson?.roomUrl || cls.roomLink;
   const status = monitoringStudyStatus(date, time, now);
   const ended=Boolean(lesson?.checkoutAt || active?.checkoutAt);
+  const recordingUrl = lesson?.recordingUrl || active?.recordingUrl || '';
+  const completed = ended || ['DA_HOC', 'HOAN_THANH', 'DA_HOC_CU', 'DAY_THAY_CU'].includes(lesson?.status || '') ||
+    active?.status === 'Đã hoàn thành';
   // Before check-in, the weekly assignment is the current teaching plan.
   // A cached lesson/session projection must not hide a newly assigned link
   // (including an intentionally cleared link). Exact lesson views and started
@@ -83,8 +86,8 @@ export const teachingSessionDetails = (cls: ClassItem, session: number, date: st
     slide: currentPlan ? currentPlan.slide : lesson?.materials?.materialGv || lesson?.materials?.slide || active?.materialGv || material?.slide || '',
     studentMaterial: lesson?.materials?.materialHs || active?.materialHs || '',
     exercise: currentPlan ? currentPlan.lms : lesson?.materials?.exerciseLms || lesson?.materials?.lms || active?.exerciseLms || material?.lms || '',
-    roomUrl, recordingUrl: lesson?.recordingUrl || '',
-    actionLabel: status === 'CHUA_HOC' ? 'Chưa diễn ra' : ended || status === 'DA_HOC' ? 'Xem lại bản ghi' : 'Vào học',
-    actionUrl: status === 'CHUA_HOC' ? '' : ended || status === 'DA_HOC' ? lesson?.recordingUrl || '' : roomUrl
+    roomUrl, recordingUrl,
+    actionLabel: completed || status === 'DA_HOC' ? 'Xem lại bản ghi' : status === 'CHUA_HOC' ? 'Chưa diễn ra' : 'Vào học',
+    actionUrl: completed || status === 'DA_HOC' ? recordingUrl : status === 'CHUA_HOC' ? '' : roomUrl
   };
 };

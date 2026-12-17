@@ -30,13 +30,13 @@ export function TeachingSessionDetails({ cls, session, date, time, readOnly, les
   const detail = teachingSessionDetails(cls, session, date, time, lessons, timeSlots, now, lessonId);
   const handleEnter = () => {
     // Recheck at click time, including clicks before the timer refreshes the UI.
-    if (monitoringStudyStatus(date, time, new Date()) === 'CHUA_HOC') {
+    const current = teachingSessionDetails(cls, session, date, time, lessons, timeSlots, new Date(), lessonId);
+    if (monitoringStudyStatus(date, time, new Date()) === 'CHUA_HOC' && current.actionLabel !== 'Xem lại bản ghi') {
       showToast('Buổi học chưa đến giờ. Vui lòng vào học khi đến giờ bắt đầu.', 'info');
       return;
     }
     if (onEnter) onEnter();
     else {
-      const current = teachingSessionDetails(cls, session, date, time, lessons, timeSlots, new Date(), lessonId);
       if (current.actionUrl) window.open(current.actionUrl, '_blank', 'noopener,noreferrer');
     }
   };

@@ -131,6 +131,10 @@ export const Module4_TeacherSchedule: React.FC = () => {
     }
     if (!selectedClass) return;
     const classroom = teachingSessionDetails(selectedClass, selectedSessionNum, selectedSessionDate || fromDate, selectedClassSchedule.find(entry => entry.session === selectedSessionNum)?.time || '', datedLessons, timeSlots, new Date());
+    if (classroom.actionLabel === 'Xem lại bản ghi' && classroom.recordingUrl) {
+      window.open(classroom.recordingUrl, '_blank', 'noopener,noreferrer');
+      return;
+    }
     if (classroom.status === 'CHUA_HOC') {
       showToast('Buổi học chưa diễn ra. Vui lòng vào học khi đến giờ bắt đầu.', 'info');
       return;
@@ -506,11 +510,14 @@ export const Module4_TeacherSchedule: React.FC = () => {
                         const detail=teachingSessionDetails(cls,session,sessionDate,row.time,datedLessons,timeSlots,new Date());
                         const paused=Boolean(cls.paused && !detail.lesson && sessionDate>=new Date().toLocaleDateString('sv-SE',{timeZone:'Asia/Bangkok'}));
                         const resting=detail.lifecycleStatus==='NGHI_HOC' || paused || detail.active?.status==='Nghỉ có phép';
-                        return <button disabled={resting} aria-disabled={resting} key={`${cls.id}-${session}-${sessionDate}`} type="button" onClick={() => handleOpenClassModal(cls, session, sessionDate)} className={`w-full rounded-xl border p-2.5 text-left transition-colors ${resting ? 'border-[#E8C96D] bg-[#FFF3CC] cursor-default' : coverAssignment ? 'border-purple-200 bg-purple-50/80 hover:border-purple-400 hover:bg-purple-100' : 'border-emerald-200 bg-emerald-50/70 hover:border-emerald-400 hover:bg-emerald-100'}`}>
+                        const completed=detail.lifecycleStatus==='DA_HOC' || detail.lifecycleStatus==='CHUA_HOAN_TAT' || Boolean(detail.lesson?.checkoutAt || detail.active?.checkoutAt || detail.active?.status==='Đã hoàn thành');
+                        const completedClass='border-purple-200 bg-purple-50/80 hover:border-purple-400 hover:bg-purple-100';
+                        const upcomingClass='border-emerald-200 bg-emerald-50/70 hover:border-emerald-400 hover:bg-emerald-100';
+                        return <button disabled={resting} aria-disabled={resting} key={`${cls.id}-${session}-${sessionDate}`} type="button" onClick={() => handleOpenClassModal(cls, session, sessionDate)} className={`w-full rounded-xl border p-2.5 text-left transition-colors ${resting ? 'border-[#E8C96D] bg-[#FFF3CC] cursor-default' : coverAssignment ? 'border-purple-300 bg-purple-100/80 hover:border-purple-500 hover:bg-purple-200' : completed ? completedClass : upcomingClass}`}>
                         <div className="flex items-center justify-between gap-1">
-                          <span className={`font-bold text-[11px] ${resting ? 'text-[#805C16]' : 'text-emerald-900'}`}>{cls.code}</span>
+                          <span className={`font-bold text-[11px] ${resting ? 'text-[#805C16]' : coverAssignment ? 'text-purple-900' : completed ? 'text-purple-900' : 'text-emerald-900'}`}>{cls.code}</span>
                           <div className="flex items-center gap-1">
-                            <span className="rounded bg-white/80 px-1.5 py-0.5 text-[9px] font-semibold text-emerald-700">Buổi {session}</span>
+                            <span className={`rounded bg-white/80 px-1.5 py-0.5 text-[9px] font-semibold ${completed || coverAssignment ? 'text-purple-800' : 'text-emerald-700'}`}>Buổi {session}</span>
                             {coverAssignment && <span className="rounded bg-purple-100 px-1.5 py-0.5 text-[9px] font-bold text-purple-800">Dạy thay</span>}
                           </div>
                         </div>
