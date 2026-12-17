@@ -64,7 +64,8 @@ export const teachingSessionDetails = (cls: ClassItem, session: number, date: st
     (!stored.dateStr.match(/\d{1,2}:\d{2}\s*-\s*\d{1,2}:\d{2}/) ||
       normalize(stored.dateStr.match(/\d{1,2}:\d{2}\s*-\s*\d{1,2}:\d{2}/)![0]) === normalize(time)) ? stored : undefined;
   const material = lessonId ? undefined : scheduledMaterialForDate(cls, date, time);
-  const roomUrl = lessonId ? lesson?.roomUrl || '' : lesson?.roomUrl || cls.roomLink;
+  const lessonRoomUrl = lesson?.roomUrl || '';
+  const roomUrl = lessonId ? lessonRoomUrl : lessonRoomUrl || cls.roomLink;
   const status = monitoringStudyStatus(date, time, now);
   const ended=Boolean(lesson?.checkoutAt || active?.checkoutAt);
   const recordingUrl = lesson?.recordingUrl || active?.recordingUrl || '';
@@ -86,8 +87,8 @@ export const teachingSessionDetails = (cls: ClassItem, session: number, date: st
     slide: currentPlan ? currentPlan.slide : lesson?.materials?.materialGv || lesson?.materials?.slide || active?.materialGv || material?.slide || '',
     studentMaterial: lesson?.materials?.materialHs || active?.materialHs || '',
     exercise: currentPlan ? currentPlan.lms : lesson?.materials?.exerciseLms || lesson?.materials?.lms || active?.exerciseLms || material?.lms || '',
-    roomUrl, recordingUrl,
+    roomUrl, lessonRoomUrl, recordingUrl,
     actionLabel: completed || status === 'DA_HOC' ? 'Xem lại bản ghi' : status === 'CHUA_HOC' ? 'Chưa diễn ra' : 'Vào học',
-    actionUrl: completed || status === 'DA_HOC' ? recordingUrl || roomUrl : status === 'CHUA_HOC' ? '' : roomUrl
+    actionUrl: completed || status === 'DA_HOC' ? recordingUrl || lessonRoomUrl : status === 'CHUA_HOC' ? '' : roomUrl
   };
 };
