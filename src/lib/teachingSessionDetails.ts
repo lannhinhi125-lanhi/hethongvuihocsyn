@@ -89,6 +89,6 @@ export const teachingSessionDetails = (cls: ClassItem, session: number, date: st
     exercise: currentPlan ? currentPlan.lms : lesson?.materials?.exerciseLms || lesson?.materials?.lms || active?.exerciseLms || material?.lms || '',
     roomUrl, lessonRoomUrl, recordingUrl,
     actionLabel: completed || status === 'DA_HOC' ? 'Xem lại bản ghi' : status === 'CHUA_HOC' ? 'Chưa diễn ra' : 'Vào học',
-    actionUrl: completed || status === 'DA_HOC' ? recordingUrl || lessonRoomUrl : status === 'CHUA_HOC' ? '' : roomUrl
+    actionUrl: completed || status === 'DA_HOC' ? recordingUrl : status === 'CHUA_HOC' ? '' : roomUrl
   };
 };

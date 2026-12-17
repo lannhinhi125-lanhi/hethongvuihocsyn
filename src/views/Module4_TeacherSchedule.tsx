@@ -131,8 +131,9 @@ export const Module4_TeacherSchedule: React.FC = () => {
     }
     if (!selectedClass) return;
     const classroom = teachingSessionDetails(selectedClass, selectedSessionNum, selectedSessionDate || fromDate, selectedClassSchedule.find(entry => entry.session === selectedSessionNum)?.time || '', datedLessons, timeSlots, new Date());
-    if (classroom.actionLabel === 'Xem lại bản ghi' && classroom.actionUrl) {
-      window.open(classroom.actionUrl, '_blank', 'noopener,noreferrer');
+    if (classroom.actionLabel === 'Xem lại bản ghi') {
+      if (classroom.recordingUrl) window.open(classroom.recordingUrl, '_blank', 'noopener,noreferrer');
+      else showToast('Buổi học chưa có link kết thúc/xem lại.', 'info');
       return;
     }
     if (classroom.status === 'CHUA_HOC') {

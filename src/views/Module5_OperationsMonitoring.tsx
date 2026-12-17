@@ -188,7 +188,6 @@ export const Module5_OperationsMonitoring: React.FC = () => {
 
   // Modals state
   const [selectedClassViewSession, setSelectedClassViewSession] = useState<MonitoringSession | null>(null);
-  const [sessionRoomLinkDraft, setSessionRoomLinkDraft] = useState('');
   const [selectedIncidentSession, setSelectedIncidentSession] = useState<MonitoringSession | null>(null);
   const [coverScheduleTeacherName, setCoverScheduleTeacherName] = useState<string | null>(null);
   const [isCheckinSimOpen, setIsCheckinSimOpen] = useState(false);
@@ -204,26 +203,6 @@ export const Module5_OperationsMonitoring: React.FC = () => {
   const [incCoverTeacher, setIncCoverTeacher] = useState<string>('');
   const [coverSearchOpen, setCoverSearchOpen] = useState(false);
   const [coverSearch, setCoverSearch] = useState('');
-
-  const saveSessionRoomLink = () => {
-    if (!selectedClassViewSession || !requirePermission('Tạo, sửa, xóa lớp và cập nhật link phòng học')) return;
-    const link = sessionRoomLinkDraft.trim();
-    if (link) {
-      try {
-        const parsed = new URL(link);
-        if (!['http:', 'https:'].includes(parsed.protocol)) throw new Error();
-      } catch {
-        showToast('Link Zoom không hợp lệ. Vui lòng nhập địa chỉ bắt đầu bằng https://', 'warning');
-        return;
-      }
-    }
-    const updated = sessions.map(session => session.sessionCode === selectedClassViewSession.sessionCode
-      ? { ...session, roomUrl: link } : session);
-    if (!saveSessions(updated)) return;
-    setSessions(updated);
-    setSelectedClassViewSession({ ...selectedClassViewSession, roomUrl: link });
-    showToast(link ? 'Đã lưu link Zoom riêng cho buổi học.' : 'Đã xóa link Zoom riêng của buổi học.', 'success');
-  };
 
   useEffect(() => {
     setCoverSearchOpen(false);
@@ -935,7 +914,7 @@ export const Module5_OperationsMonitoring: React.FC = () => {
                             if (studyStatus(s)==='NGHI_HOC') return <span className="text-slate-400">—</span>;
                             const total=s.feedbackProgress?.total ?? s.students.length;
                             const completed=s.feedbackProgress?.completed ?? s.students.filter(student=>student.aiComment?.trim()).length;
-                            return <button type="button" onClick={()=>{setSelectedClassViewSession(s);setSessionRoomLinkDraft(s.roomUrl||'');}} title="Xem nhận xét của buổi học" className={`whitespace-nowrap rounded-lg px-2 py-1 font-semibold ${completed===0?'bg-rose-50 text-rose-700':completed>=total?'bg-emerald-50 text-emerald-700':'bg-amber-50 text-amber-700'}`}>{completed===0 ? 'Chưa nhận xét' : completed>=total ? 'Đã đủ '+completed+'/'+total : 'Chưa đủ '+completed+'/'+total}</button>;
+                            return <button type="button" onClick={()=>setSelectedClassViewSession(s)} title="Xem nhận xét của buổi học" className={`whitespace-nowrap rounded-lg px-2 py-1 font-semibold ${completed===0?'bg-rose-50 text-rose-700':completed>=total?'bg-emerald-50 text-emerald-700':'bg-amber-50 text-amber-700'}`}>{completed===0 ? 'Chưa nhận xét' : completed>=total ? 'Đã đủ '+completed+'/'+total : 'Chưa đủ '+completed+'/'+total}</button>;
                           })()}</td>
                           {/* Hành động */}
                           <td className="py-3.5 px-3 text-center table-sticky-action-td">
@@ -954,7 +933,7 @@ export const Module5_OperationsMonitoring: React.FC = () => {
                               {isMonitoringApproved(s, monitoringWarning(s)) && <span className="rounded-lg bg-emerald-50 px-2 py-1 text-[11px] font-semibold text-emerald-700">Đã duyệt</span>}
                               <button
                                 type="button"
-                                onClick={() => {setSelectedClassViewSession(s);setSessionRoomLinkDraft(s.roomUrl||'');}}
+                                onClick={() => setSelectedClassViewSession(s)}
                                 disabled={studyStatus(s)==='NGHI_HOC'}
                                 className="px-2.5 py-1.5 rounded-xl border border-orange-200 bg-orange-50 hover:bg-orange-100 text-[#FF5C00] font-bold text-[11px] transition-all cursor-pointer shadow-xs"
                                 title="Mở Sổ ca dạy"
@@ -1253,14 +1232,6 @@ export const Module5_OperationsMonitoring: React.FC = () => {
               lessonId={selectedClassViewSession.sessionCode} hideWeekNavigation
               onSelect={() => {}}
             /> : <div className="p-6 text-sm text-slate-500">Không còn thông tin lớp học.</div>}
-            {cls && can('Tạo, sửa, xóa lớp và cập nhật link phòng học') && <div className="shrink-0 border-t border-slate-200 bg-white p-4">
-              <label className="block text-xs font-semibold text-slate-700" htmlFor="session-room-link">Link Zoom riêng cho buổi này</label>
-              <div className="mt-2 flex flex-col gap-2 sm:flex-row">
-                <input id="session-room-link" type="url" value={sessionRoomLinkDraft} onChange={event=>setSessionRoomLinkDraft(event.target.value)} placeholder="https://zoom.us/j/..." className="min-w-0 flex-1 rounded-lg border border-slate-300 px-3 py-2 text-xs" />
-                <button type="button" disabled={businessStatus.saving} onClick={saveSessionRoomLink} className="rounded-lg bg-[#FF5C00] px-4 py-2 text-xs font-bold text-white hover:bg-[#E05200] disabled:opacity-50">Lưu link buổi học</button>
-              </div>
-              <p className="mt-1.5 text-[11px] text-slate-500">Link này lưu riêng cho ngày và ca đang xem. Khi buổi kết thúc, nút xem lại dùng link này thay cho link Zoom chung của lớp.</p>
-            </div>}
           </div>
         </div>;
       })()}
