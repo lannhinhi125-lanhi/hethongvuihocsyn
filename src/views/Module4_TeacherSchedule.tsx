@@ -323,7 +323,30 @@ export const Module4_TeacherSchedule: React.FC = () => {
   const selectedClassCoverAssignment = selectedClass?.coverAssignments?.find(assignment =>
     assignment.sessionNum === selectedSessionNum && assignment.dateStr === selectedSessionDate
   );
+  const incompleteCompletedSessions = () => teacherClasses.flatMap(cls => scheduleEntriesForClass(cls).flatMap(entry => {
+      const sessionDate = dateStringForWeekDay(entry.dayIndex);
+      const coverAssignment = cls.coverAssignments?.find(assignment =>
+        assignment.sessionNum === entry.session && assignment.dateStr === sessionDate
+      );
+      if ((!isPrimaryTeacherForClass(cls) && coverAssignment?.teacherId !== currentTeacher?.id) ||
+        (cls.startDate && sessionDate < cls.startDate) || (cls.endDate && sessionDate > cls.endDate)) return [];
+      const detail = teachingSessionDetails(cls, entry.session, sessionDate, entry.time, datedLessons, timeSlots, new Date());
+      const completed = Boolean(detail.lesson?.checkoutAt || detail.active?.checkoutAt ||
+        ['DA_HOC', 'HOAN_THANH'].includes(detail.lesson?.status || '') || detail.active?.status === 'Đã hoàn thành');
+      if (!completed || ['NGHI_HOC', 'HUY'].includes(detail.lesson?.status || '') || detail.active?.status === 'Nghỉ có phép') return [];
+
+      const studentIds = detail.lesson?.feedbackProgress?.studentIds ?? cls.studentIds;
+      const total = detail.lesson?.feedbackProgress?.total ?? studentIds.length;
+      if (total === 0) return [];
+      const feedbackCount = studentIds.filter(id => detail.active?.feedback?.[id]?.trim()).length;
+      const completedFeedback = Math.max(detail.lesson?.feedbackProgress?.completed ?? 0, feedbackCount);
+      return completedFeedback < total ? [{ cls, session: entry.session, sessionDate }] : [];
+    }));
   const shiftScheduleWeek = (offset: number) => {
+    if (offset > 0 && isTeacherAccount && incompleteCompletedSessions().length > 0) {
+      showToast('Vui lòng hoàn thành nhận xét cho các ca đã học trước khi chuyển sang tuần tiếp theo.', 'warning');
+      return;
+    }
     const start = new Date(`${fromDate}T00:00:00`);
     start.setDate(start.getDate() + offset * 7);
     const end = new Date(start);
